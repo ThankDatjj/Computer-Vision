@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UniMart · Quét & định giá sản phẩm cũ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">U</div>
+    <div><div class="brand">Uni<span>Mart</span></div><div class="tag">Quét & định giá đồ cũ bằng AI</div></div>
+  </header>
+  <div class="steps"><div class="step on" id="st1"></div><div class="step" id="st2"></div><div class="step" id="st3"></div></div>
+
+  <!-- STEP 1: thông tin -->
+  <section class="card" id="view-info">
+    <h2>Thông tin sản phẩm</h2>
+    <p class="sub">Điền vài thông tin để hệ thống định giá chính xác hơn.</p>
+    <label>Tên sản phẩm *</label>
+    <div class="preset-row">
+      <span class="preset-label">Mẫu gợi ý:</span>
+      <button type="button" class="preset-btn" id="preset-leobog">⌨️ Bàn phím cơ LEOBOG HI75C PRO</button>
+      <button type="button" class="preset-btn" id="preset-aula">⌨️ Bàn phím AULA F75</button>
+      <button type="button" class="preset-btn" id="preset-laptop">💻 Laptop Dell XPS 13</button>
+      <button type="button" class="preset-btn" id="preset-phone">📱 iPhone 13 128GB</button>
+    </div>
+    <input id="p-name" placeholder="VD: Bàn phím cơ LEOBOG HI75C PRO">
+    <label>Danh mục *</label>
+    <select id="p-cat">
+      <option selected>Bàn phím cơ</option>
+      <option>Laptop</option>
+      <option>Điện thoại</option>
+      <option>Sách / Giáo trình</option>
+      <option>Thiết bị điện tử khác</option>
+      <option>Quần áo / Phụ kiện</option>
+      <option>Xe đạp / Xe máy</option>
+      <option>Đồ gia dụng</option>
+      <option>Dụng cụ học tập</option>
+    </select>
+    <div class="row">
+      <div><label>Giá mua ban đầu (VNĐ)</label><input id="p-price" type="number" placeholder="VD: 12000000"></div>
+      <div><label>Đã sử dụng (tháng)</label><input id="p-months" type="number" placeholder="VD: 8"></div>
+    </div>
+    <!-- Khối Thông số kỹ thuật động theo Danh mục (Dynamic Specs) -->
+    <div id="dynamic-specs-box" style="display:none;margin-top:12px;margin-bottom:14px;padding:14px 16px;background:#f8fafc;border-radius:12px;border:1px solid var(--line);">
+    </div>
+    <label>Ghi chú thêm (tuỳ chọn)</label>
+    <textarea id="p-note" placeholder="VD: máy còn nguyên hộp, có trầy nhẹ ở góc, hoạt động bình thường..."></textarea>
+    <div class="actions"><button class="btn btn-primary" id="go-capture">Tiếp tục → Chụp ảnh sản phẩm</button></div>
+
+    <!-- Nút phụ: Thử nghiệm định giá khi chưa rõ tên hoặc giá sản phẩm -->
+    <div class="unknown-product-box">
+      <div class="unknown-product-info">
+        <div class="unknown-icon">🔍</div>
+        <div>
+          <div class="unknown-title">Bạn chưa rõ tên sản phẩm hoặc không biết giá ban đầu?</div>
+          <div class="unknown-sub">Dùng thử tính năng AI tự động nhận diện thiết bị qua ảnh &amp; đề xuất mức giá thanh lý tối ưu.</div>
+        </div>
+      </div>
+      <a href="auto-identify.html" class="btn btn-unknown-action" id="btn-goto-auto">
+        ⚡ Thử nghiệm: Định giá tự động (Beta) →
+      </a>
+    </div>
+  </section>
+
+    <!-- STEP 2: chụp ảnh / tải ảnh -->
+    <section class="card" id="view-capture" style="display:none">
+      <h2>Cung cấp ảnh sản phẩm</h2>
+      <p class="sub">Chụp trực tiếp bằng webcam hoặc tải ảnh từ máy tính. <b>Tối thiểu 2 góc chính</b> (Mặt trước + Mặt sau), các góc cạnh còn lại giúp AI định giá chuẩn xác hơn.</p>
+
+      <!-- Lưu ý quan trọng về vệ sinh sản phẩm và phông nền sạch -->
+      <div class="scan-notice-card">
+        <div class="scan-notice-header">
+          <span class="scan-notice-icon">⚠️</span>
+          <b>Lưu ý quan trọng trước khi quét để kết quả định giá chính xác nhất:</b>
+        </div>
+        <div class="scan-notice-grid">
+          <div class="scan-notice-item">
+            <span class="notice-bullet">🧼</span>
+            <div>
+              <strong>Vệ sinh sạch sẽ sản phẩm:</strong>
+              <span>Lau sạch bụi bẩn, dấu vân tay và vết ố bám tạm thời trước khi đưa lên quét. Bụi bẩn bám trên bề mặt có thể bị AI nhận diện nhầm thành vết trầy xước, làm giảm điểm đánh giá của sản phẩm.</span>
+            </div>
+          </div>
+          <div class="scan-notice-item">
+            <span class="notice-bullet">📸</span>
+            <div>
+              <strong>Chụp trên phông nền sạch (Clean Background):</strong>
+              <span>Đặt sản phẩm trên mặt phẳng trơn, đơn sắc (bàn sạch, tờ giấy trắng...). <b>Hạn chế tối đa các vật thể lạ xung quanh.</b> Nếu hậu cảnh lộn xộn hoặc có đồ vật khác, hệ thống sẽ đưa ra kết quả thiếu chính xác.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="source-tabs">
+        <button type="button" class="tab-btn active" id="tab-webcam">📷 Chụp bằng Webcam</button>
+        <button type="button" class="tab-btn" id="tab-phone">📱 Chụp bằng Điện thoại (QR Sync)</button>
+        <button type="button" class="tab-btn" id="tab-upload">📁 Tải ảnh từ máy tính</button>
+      </div>
+
+      <!-- Khối Webcam -->
+      <div id="webcam-pane">
+        <div class="cam-device-select-row" id="cam-device-select-row" style="display:none;margin-bottom:10px;align-items:center;gap:8px;flex-wrap:wrap;">
+          <label for="cam-select" style="font-size:13px;font-weight:600;white-space:nowrap;margin:0;">Chọn Camera:</label>
+          <select id="cam-select" style="margin:0;padding:6px 12px;font-size:13px;border-radius:8px;"></select>
+          <button type="button" class="btn btn-line" id="btn-webcam-flip" style="padding:6px 12px;font-size:12px;width:auto;" title="Lật camera trước/sau (cho điện thoại)">🔄 Lật camera (Trước/Sau)</button>
+        </div>
+        <div class="cam-box" id="cam-box">
+          <video id="video" autoplay playsinline muted></video>
+          <div class="cam-guide">
+            <div class="cam-guide-box">
+              <span class="guide-corner tl"></span>
+              <span class="guide-corner tr"></span>
+              <span class="guide-corner bl"></span>
+              <span class="guide-corner br"></span>
+              <div class="guide-hint">🎯 Đặt sản phẩm gọn trong khung định vị</div>
+            </div>
+          </div>
+          <div class="cam-overlay"><div class="cam-badge" id="cam-badge">Mặt trước (Bắt buộc)</div></div>
+        </div>
+        <div class="actions" style="margin-top:12px;">
+          <button type="button" class="btn btn-line" id="btn-retry-cam" style="display:none">🔄 Thử kết nối lại Camera</button>
+          <button type="button" class="btn btn-primary" id="btn-shot">📸 Chụp góc hiện tại</button>
+        </div>
+      </div>
+
+      <!-- Khối Đồng bộ Camera Điện thoại (Tùy chọn phụ, không ảnh hưởng webcam) -->
+      <div id="phone-pane" style="display:none">
+        <div style="background:#f8fafc;border:1.5px dashed var(--line);border-radius:14px;padding:24px 16px;text-align:center;">
+          <div style="font-size:32px;margin-bottom:6px;">📱</div>
+          <h3 style="margin:0 0 6px;font-size:16px;color:var(--ink);">Đồng bộ Camera Điện thoại độ nét cao</h3>
+          <p style="font-size:13px;color:var(--muted);max-width:480px;margin:0 auto 16px;line-height:1.5;">
+            Dùng camera điện thoại quét mã QR bên dưới để chụp cận cảnh sắc nét. Ảnh chụp sẽ tự động đồng bộ sang máy tính theo thời gian thực!
+          </p>
+          <div id="phone-qr-wrap" style="display:inline-block;padding:12px;background:#fff;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,0.08);margin-bottom:8px;">
+            <img id="phone-qr-img" style="width:200px;height:200px;display:block;" alt="Mã QR đồng bộ">
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;word-break:break-all;">
+            Link kết nối: <a id="phone-mobile-url-link" href="#" target="_blank" style="color:var(--cyan-d);font-weight:600;">–</a>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:12px;font-size:12px;flex-wrap:wrap;">
+            <span style="color:var(--muted);">IP mạng LAN/Wi-Fi:</span>
+            <input id="input-custom-ip" type="text" style="width:140px;padding:5px 8px;font-size:12px;margin:0;border-radius:6px;" placeholder="192.168.x.x">
+            <button type="button" class="btn btn-line" id="btn-update-ip-qr" style="width:auto;padding:5px 12px;font-size:12px;">Đổi IP & Tạo lại QR</button>
+          </div>
+          <div style="font-size:13px;font-weight:600;color:var(--cyan-d);margin-bottom:14px;" id="phone-sync-status">
+            ⏳ Đang chờ kết nối từ điện thoại...
+          </div>
+          <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-line" id="btn-refresh-qr" style="width:auto;padding:8px 16px;font-size:13px;">🔄 Tạo mã QR mới</button>
+            <button type="button" class="btn btn-ghost" id="btn-manual-sync" style="width:auto;padding:8px 16px;font-size:13px;">⚡ Đồng bộ ngay</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Khối Upload từ máy -->
+      <div id="upload-pane" style="display:none">
+        <div class="upload-dropzone" id="dropzone">
+          <div class="drop-icon">📤</div>
+          <div class="drop-title">Kéo & thả ảnh vào đây, hoặc bấm để chọn</div>
+          <div class="drop-sub">Đang chọn cho: <b id="upload-target-name">Mặt trước</b></div>
+          <input type="file" id="file-single" accept="image/*" style="display:none">
+          <input type="file" id="file-bulk" accept="image/*" multiple style="display:none">
+          <div class="upload-btn-row">
+            <button type="button" class="btn btn-line" id="btn-choose-single">Chọn ảnh cho góc này</button>
+            <button type="button" class="btn btn-ghost" id="btn-choose-bulk">⚡ Tải hàng loạt ảnh</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="quality-alert" class="quality-alert-bar" style="display:none"></div>
+
+      <div class="grid6-label">
+        <span>Danh sách các góc ảnh (bấm vào ô để chọn hoặc chụp lại):</span>
+        <span class="grid6-status" id="grid-status-hint">Cần tối thiểu 2 góc bắt buộc</span>
+      </div>
+      <div class="grid6" id="grid6"></div>
+      <div class="actions">
+        <button class="btn btn-line" id="back-info">← Quay lại</button>
+        <button class="btn btn-primary" id="go-analyze" disabled>Gửi tới hệ thống phân tích →</button>
+      </div>
+      <div id="err-slot"></div>
+    </section>
+
+  <!-- STEP 3: đang phân tích -->
+  <section class="card" id="view-loading" style="display:none">
+    <div class="loading">
+      <div class="spin"></div>
+      <div class="loading-title">Hệ thống đang xử lý & định giá…</div>
+      
+      <!-- Thanh tiến trình thời gian thực -->
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <div class="progress-pct" id="progress-pct">0%</div>
+
+      <!-- Danh sách các bước trong pipeline -->
+      <div class="pipeline-steps">
+        <div class="pipeline-step on" id="pipe-step-1">
+          <span class="step-icon">📤</span>
+          <div class="step-body">
+            <div class="step-title">Nạp & chuẩn hóa góc chụp</div>
+            <div class="step-sub">Khử xoay EXIF, kiểm tra kích thước & độ phân giải</div>
+          </div>
+          <span class="step-status" id="pipe-status-1">Đang xử lý…</span>
+        </div>
+
+        <div class="pipeline-step" id="pipe-step-2">
+          <span class="step-icon">🧠</span>
+          <div class="step-body">
+            <div class="step-title">YOLOv8 quét khuyết điểm</div>
+            <div class="step-sub">Phát hiện vết xước, cấn móp, nứt vỡ trên sản phẩm</div>
+          </div>
+          <span class="step-status" id="pipe-status-2">Chờ…</span>
+        </div>
+
+        <div class="pipeline-step" id="pipe-step-3">
+          <span class="step-icon">📊</span>
+          <div class="step-body">
+            <div class="step-title">Đối chiếu thị trường & định giá</div>
+            <div class="step-sub">Tra cứu Shopee, phân rã khấu hao phụ kiện & bảo hành</div>
+          </div>
+          <span class="step-status" id="pipe-status-3">Chờ…</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 4: kết quả -->
+  <section class="card" id="view-result" style="display:none">
+    <h2>Kết quả đánh giá AI</h2>
+    <p class="sub" id="res-name"></p>
+    <div class="ring-wrap"><div class="ring" id="ring"><b id="ring-pct">–</b></div><div class="cond-label" id="cond-label"></div></div>
+    <!-- Thẻ 2 cột so sánh giá: Thu mua ngay vs Tự đăng bán -->
+    <div class="pricing-dual-grid">
+      <div class="pricing-col instant-col">
+        <div class="pricing-col-badge">⚡ Nhận tiền ngay</div>
+        <div class="pricing-col-title">UniMart Thu Mua Liền</div>
+        <div class="pricing-col-price" id="price-instant">–</div>
+        <div class="pricing-col-desc">Thu mua tại nhà hoặc cửa hàng. Tiền về tài khoản trong 5 phút.</div>
+        <button type="button" class="btn btn-primary btn-cta" id="btn-sell-now">🤝 Bán ngay cho UniMart</button>
+      </div>
+      <div class="pricing-col p2p-col">
+        <div class="pricing-col-badge p2p-badge">🏷️ Tự đăng bán</div>
+        <div class="pricing-col-title">Giá Đăng Bán Khuyến Nghị</div>
+        <div class="pricing-col-price" id="price-p2p">–</div>
+        <div class="pricing-col-desc" id="price-range">Khoảng đề xuất tối ưu để thanh lý trong 3–7 ngày.</div>
+        <button type="button" class="btn btn-line btn-cta" id="btn-copy-post">📢 Tạo bài đăng thanh lý</button>
+      </div>
+    </div>
+
+    <!-- Tóm tắt các hệ số tác động -->
+    <div class="factors-bar" id="factors-bar" style="display:none">
+      <span class="factors-title">📊 Các yếu tố định giá:</span>
+      <span class="factors-content" id="factors-content"></span>
+    </div>
+
+    <!-- Bảng phân rã chiết tính giá minh bạch -->
+    <div class="breakdown-card" id="breakdown-card" style="display:none">
+      <div class="breakdown-header">
+        <span class="breakdown-title">🔍 Chiết tính định giá minh bạch (Explainable Valuation)</span>
+        <span class="breakdown-tag">AI Calculated</span>
+      </div>
+      <div class="breakdown-list" id="breakdown-list"></div>
+      <div class="breakdown-total" id="breakdown-total"></div>
+    </div>
+
+    <!-- Tải phiếu chứng nhận kiểm định AI -->
+    <div class="certificate-action-box">
+      <div class="cert-info">
+        <div class="cert-icon">📜</div>
+        <div>
+          <div class="cert-title">Phiếu chứng nhận kiểm định AI (UniMart Certified)</div>
+          <div class="cert-desc">Ảnh tổng hợp kèm điểm thẩm định &amp; khoanh vùng vết lỗi để đăng kèm bài bán.</div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-ghost" id="btn-download-cert">📥 Tải phiếu kiểm định (PNG)</button>
+    </div>
+
+    <div class="price-warning" id="price-warning" hidden></div>
+
+    <!-- Trực quan hóa Bounding Box theo từng mặt -->
+    <div class="sect-title">Trực quan hóa khuyết điểm (Bấm vào ảnh để phóng to)</div>
+    <div class="result-grid6" id="result-grid6"></div>
+
+    <div class="sect-title">Chi tiết nhận định từng mặt</div>
+    <div class="side-list" id="side-list"></div>
+
+    <div class="sect-title">Danh sách lỗi phát hiện</div>
+    <ul class="issues" id="issues-list"></ul>
+
+    <!-- Dữ liệu giá tham khảo thị trường -->
+    <div class="market-ref-section" id="market-ref-section" style="display:none">
+      <div class="sect-title">Đối chiếu thị trường đa nguồn (Websosanh máy mới & Chợ Tốt đồ cũ)</div>
+      <div class="market-summary-cards" id="market-summary-cards" style="display:flex;gap:12px;margin-bottom:14px;"></div>
+      <div class="market-refs" id="market-refs-list"></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-line" id="btn-copy">📋 Sao chép kết quả (JSON)</button>
+      <button class="btn btn-ghost" id="btn-restart">Quét sản phẩm khác</button>
+    </div>
+  </section>
+</div>
+
+<!-- Modal xem ảnh lớn với Bounding Box -->
+<div class="modal" id="zoom-modal" style="display:none">
+  <div class="modal-backdrop" id="modal-backdrop"></div>
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 id="modal-title">Chi tiết góc ảnh</h3>
+      <button type="button" class="modal-close" id="modal-close-btn">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="canvas-wrap" id="modal-canvas-wrap"></div>
+      <div class="modal-details" id="modal-details"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 1: Yêu cầu thu mua ngay -->
+<div class="modal" id="instant-sell-modal" style="display:none">
+  <div class="modal-backdrop" id="instant-sell-backdrop"></div>
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>🤝 Yêu cầu thu mua ngay — UniMart Express</h3>
+      <button type="button" class="modal-close" id="instant-sell-close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p class="sub" style="margin-bottom:12px">Nhân viên UniMart sẽ liên hệ xác nhận và cử shipper tới kiểm tra máy &amp; chuyển khoản tại chỗ.</p>
+      <div class="instant-summary-box">
+        <div>Sản phẩm: <b id="modal-product-name">–</b></div>
+        <div>Mức giá thu mua tạm tính: <b id="modal-product-price" style="color:var(--cyan-d);font-size:16px">–</b></div>
+      </div>
+      <label>Họ và tên người bán *</label>
+      <input id="sell-name" placeholder="VD: Nguyễn Văn A">
+      <label>Số điện thoại liên hệ *</label>
+      <input id="sell-phone" type="tel" placeholder="VD: 0912 345 678">
+      <label>Địa chỉ giao dịch (Nhà riêng hoặc khu vực) *</label>
+      <input id="sell-address" placeholder="VD: Ký túc xá khu B ĐHQG / Số 123 đường ABC, Q.1">
+      <div class="actions" style="margin-top:16px">
+        <button type="button" class="btn btn-primary" id="btn-submit-sell">Xác nhận gửi yêu cầu thu mua</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 2: Tạo bài đăng thanh lý -->
+<div class="modal" id="p2p-post-modal" style="display:none">
+  <div class="modal-backdrop" id="p2p-post-backdrop"></div>
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>📢 Bài đăng thanh lý chuẩn SEO (Chợ Tốt / Facebook)</h3>
+      <button type="button" class="modal-close" id="p2p-post-close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p class="sub" style="margin-bottom:8px">Nội dung đã được tạo tự động dựa trên kết quả kiểm định AI. Bấm nút sao chép để dán vào bài viết.</p>
+      <textarea id="p2p-post-content" rows="10" style="font-size:13px;line-height:1.5"></textarea>
+      <div class="actions" style="margin-top:12px">
+        <button type="button" class="btn btn-primary" id="btn-copy-post-text">📋 Sao chép nội dung bài đăng</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Canvas ngầm phục vụ xuất phiếu kiểm định -->
+<canvas id="cert-canvas" style="display:none"></canvas>
+
+<div class="toast" id="toast"></div>
+<script src="capture.js"></script>
+</body>
+</html>

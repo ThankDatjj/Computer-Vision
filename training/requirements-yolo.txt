@@ -1,0 +1,5 @@
+ultralytics>=8.3,<9
+fastapi>=0.110,<1
+uvicorn[standard]>=0.29,<1
+python-multipart>=0.0.9
+pillow>=10

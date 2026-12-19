@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>UniMart Cam · Chụp ảnh thẩm định</title>
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    body {
+      background: #051419;
+      color: #fff;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+    .mobile-header {
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(5, 20, 25, 0.95);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .brand-text {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .brand-text span { color: var(--cyan, #06b6d4); }
+    .session-badge {
+      font-size: 11px;
+      background: rgba(6, 182, 212, 0.15);
+      color: #38bdf8;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-family: monospace;
+      font-weight: 600;
+    }
+    .angle-selector-scroll {
+      display: flex;
+      gap: 8px;
+      padding: 10px 16px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      background: #030d10;
+    }
+    .angle-selector-scroll::-webkit-scrollbar { display: none; }
+    .angle-pill {
+      flex: 0 0 auto;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255,255,255,0.08);
+      color: #94a3b8;
+      border: 1px solid rgba(255,255,255,0.08);
+      cursor: pointer;
+    }
+    .angle-pill.active {
+      background: var(--cyan, #06b6d4);
+      color: #042832;
+      border-color: var(--cyan, #06b6d4);
+    }
+    .angle-pill.done {
+      border-color: #10b981;
+      color: #10b981;
+      background: rgba(16, 185, 129, 0.1);
+    }
+    .mobile-cam-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3/4;
+      max-height: 60vh;
+      background: #000;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #mobile-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .mobile-guide-overlay {
+      position: absolute;
+      inset: 24px;
+      border: 2px dashed rgba(6, 182, 212, 0.6);
+      border-radius: 16px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px;
+      box-sizing: border-box;
+    }
+    .guide-tip {
+      background: rgba(0,0,0,0.65);
+      color: #e0f2fe;
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: 11px;
+      text-align: center;
+      align-self: center;
+      backdrop-filter: blur(4px);
+    }
+    .controls-dock {
+      padding: 20px 16px;
+      background: #051419;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .shutter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      width: 100%;
+      max-width: 320px;
+    }
+    .btn-circle-action {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.1);
+      border: none;
+      color: #fff;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .btn-shutter-main {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: #fff;
+      border: 4px solid var(--cyan, #06b6d4);
+      padding: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);
+    }
+    .btn-shutter-inner {
+      width: 100%;
+      height: 100%;
+      background: var(--cyan, #06b6d4);
+      border-radius: 50%;
+      transition: transform .1s;
+    }
+    .btn-shutter-main:active .btn-shutter-inner {
+      transform: scale(0.9);
+    }
+    .toast-mobile {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 13px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .2s;
+      z-index: 999;
+      white-space: nowrap;
+    }
+    .toast-mobile.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="mobile-header">
+    <div class="brand-text">Uni<span>Mart</span> Mobile Cam</div>
+    <div class="session-badge" id="session-tag">SYNC</div>
+  </div>
+
+  <div class="angle-selector-scroll" id="angle-pill-row"></div>
+
+  <div class="mobile-notice-strip" style="background:#451a03;border-bottom:1px solid #78350f;color:#fef3c7;padding:8px 14px;font-size:11px;line-height:1.45;display:flex;align-items:center;gap:8px;">
+    <span style="font-size:15px;flex-shrink:0;">⚠️</span>
+    <div><b>Lưu ý chụp:</b> Hãy lau sạch bụi bẩn trên sản phẩm và chụp trên <b>phông nền sạch/đơn sắc</b> (tránh vật thể lạ xung quanh) để AI nhận diện &amp; định giá chính xác nhất.</div>
+  </div>
+
+  <div class="mobile-cam-container">
+    <video id="mobile-video" autoplay playsinline muted></video>
+    <img id="mobile-preview-img" style="display:none;width:100%;height:100%;object-fit:cover;" alt="Ảnh vừa chụp">
+    
+    <!-- Khung thông báo và nút chụp camera gốc khi trình duyệt mobile chặn WebRTC qua HTTP -->
+    <div id="fallback-cam-box" style="display:none;padding:24px 16px;text-align:center;width:100%;box-sizing:border-box;background:#030d10;position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center;z-index:20;">
+      <div style="font-size:44px;margin-bottom:8px;">📸</div>
+      <div style="font-weight:700;font-size:15px;color:#fff;margin-bottom:6px;">Chế độ Máy ảnh điện thoại độ nét cao</div>
+      <div style="font-size:12px;color:#94a3b8;line-height:1.45;margin-bottom:18px;max-width:280px;">
+        Chụp trực tiếp bằng ứng dụng Camera máy để đạt độ phân giải cao nhất (12MP - 48MP) và tự động đồng bộ.
+      </div>
+      <button type="button" class="btn btn-primary" id="btn-trigger-native-cam" style="width:100%;max-width:260px;padding:12px 20px;font-size:14px;border-radius:99px;">
+        📷 Bật máy ảnh & Chụp ngay
+      </button>
+    </div>
+
+    <div class="mobile-guide-overlay" id="mobile-guide-overlay">
+      <div class="guide-tip" id="guide-tip">🎯 Đặt sản phẩm gọn trong khung</div>
+      <div class="guide-tip" style="font-size:10px;opacity:.8;">Giữ khoảng cách ~20-30cm để lấy nét rõ</div>
+    </div>
+  </div>
+
+  <div class="controls-dock">
+    <div class="shutter-row">
+      <button type="button" class="btn-circle-action" id="btn-flip-cam" title="Lật camera trước/sau">🔄</button>
+      
+      <button type="button" class="btn-shutter-main" id="btn-mobile-shot">
+        <div class="btn-shutter-inner"></div>
+      </button>
+
+      <label class="btn-circle-action" style="cursor:pointer;" title="Mở máy ảnh gốc">
+        📁
+        <input type="file" id="native-cam-input" accept="image/*" capture="environment" style="display:none">
+      </label>
+    </div>
+
+    <div style="font-size:12px;color:#94a3b8;text-align:center;">
+      Đang chụp: <b id="current-angle-title" style="color:#38bdf8;">Mặt trước (front)</b>
+    </div>
+    <div style="font-size:11px;color:#64748b;text-align:center;">
+      Ảnh chụp sẽ tự động đồng bộ sang màn hình máy tính theo thời gian thực.
+    </div>
+  </div>
+
+  <canvas id="mobile-canvas" style="display:none"></canvas>
+  <div class="toast-mobile" id="mobile-toast"></div>
+
+  <script>
+    const ANGLES = [
+      { k: 'front', vi: 'Mặt trước (Bắt buộc)' },
+      { k: 'back', vi: 'Mặt sau (Bắt buộc)' },
+      { k: 'left', vi: 'Cạnh trái' },
+      { k: 'right', vi: 'Cạnh phải' },
+      { k: 'top', vi: 'Cạnh trên' },
+      { k: 'bottom', vi: 'Cạnh dưới' }
+    ];
+
+    const params = new URLSearchParams(window.location.search);
+    const sessionId = params.get('session');
+    let currentAngleIndex = 0;
+    let uploadedAngles = new Set();
+    let currentStream = null;
+    let facingMode = 'environment'; // Mặc định camera sau
+
+    const $ = id => document.getElementById(id);
+
+    function toast(msg) {
+      const t = $('mobile-toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    if (!sessionId) {
+      alert('Thiếu Session ID! Vui lòng quét mã QR từ màn hình máy tính.');
+    } else {
+      $('session-tag').textContent = sessionId.slice(0, 12);
+    }
+
+    function renderAnglePills() {
+      const row = $('angle-pill-row');
+      row.innerHTML = '';
+      ANGLES.forEach((a, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `angle-pill ${i === currentAngleIndex ? 'active' : ''} ${uploadedAngles.has(a.k) ? 'done' : ''}`;
+        btn.textContent = (uploadedAngles.has(a.k) ? '✓ ' : '') + a.k.toUpperCase();
+        btn.onclick = () => {
+          currentAngleIndex = i;
+          renderAnglePills();
+          updateAngleLabel();
+        };
+        row.appendChild(btn);
+      });
+    }
+
+    function updateAngleLabel() {
+      const cur = ANGLES[currentAngleIndex];
+      const hasReq = uploadedAngles.has('front') && uploadedAngles.has('back');
+      const reqStatus = hasReq
+        ? '<span style="color:#10b981;">(Đã đủ 2 góc bắt buộc để quét trên PC ✓)</span>'
+        : '<span style="color:#f59e0b;">(Cần tối thiểu Mặt trước & Mặt sau)</span>';
+      $('current-angle-title').innerHTML = `${cur.vi} (${cur.k})<br><small style="font-size:11px;font-weight:normal;">${reqStatus}</small>`;
+      $('guide-tip').textContent = `🎯 Đang chụp: ${cur.vi}`;
+    }
+
+    let useNativeFallback = false;
+
+    function showNativeCameraFallback(reason = '') {
+      useNativeFallback = true;
+      $('mobile-video').style.display = 'none';
+      const fbBox = $('fallback-cam-box');
+      if (fbBox) fbBox.style.display = 'flex';
+      $('mobile-guide-overlay').style.display = 'none';
+      if (reason) console.warn('WebRTC không khả dụng:', reason);
+    }
+
+    async function startCamera() {
+      if (currentStream) {
+        currentStream.getTracks().forEach(t => t.stop());
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showNativeCameraFallback('Trình duyệt không hỗ trợ getUserMedia qua HTTP.');
+        return;
+      }
+      try {
+        const constraints = {
+          video: {
+            facingMode: { ideal: facingMode },
+            width: { ideal: 1920, min: 1280 },
+            height: { ideal: 1080, min: 720 }
+          },
+          audio: false
+        };
+        currentStream = await navigator.mediaDevices.getUserMedia(constraints);
+        $('mobile-video').style.display = 'block';
+        $('mobile-video').srcObject = currentStream;
+        if ($('fallback-cam-box')) $('fallback-cam-box').style.display = 'none';
+        $('mobile-guide-overlay').style.display = 'flex';
+        useNativeFallback = false;
+      } catch (err) {
+        showNativeCameraFallback(err.message);
+      }
+    }
+
+    $('btn-flip-cam').onclick = () => {
+      facingMode = facingMode === 'environment' ? 'user' : 'environment';
+      startCamera();
+      toast(facingMode === 'environment' ? '📷 Camera sau' : '🤳 Camera trước');
+    };
+
+    if ($('btn-trigger-native-cam')) {
+      $('btn-trigger-native-cam').onclick = () => {
+        $('native-cam-input').click();
+      };
+    }
+
+    async function uploadBlob(blob, width = 1920, height = 1080) {
+      if (!sessionId) return toast('Lỗi: Không tìm thấy phiên kết nối.');
+      const cur = ANGLES[currentAngleIndex];
+      const form = new FormData();
+      form.append('photo', blob, `${cur.k}.jpg`);
+      form.append('angle', cur.k);
+      form.append('width', String(width));
+      form.append('height', String(height));
+
+      // Hiển thị xem trước ảnh vừa chụp
+      const previewImg = $('mobile-preview-img');
+      if (previewImg) {
+        const url = URL.createObjectURL(blob);
+        previewImg.src = url;
+        previewImg.style.display = 'block';
+        $('mobile-video').style.display = 'none';
+        if ($('fallback-cam-box')) $('fallback-cam-box').style.display = 'none';
+      }
+
+      toast(`⏳ Đang đồng bộ ảnh góc ${cur.vi}...`);
+      try {
+        const res = await fetch(`/api/session/${encodeURIComponent(sessionId)}/upload`, {
+          method: 'POST',
+          body: form
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Upload thất bại');
+
+        uploadedAngles.add(cur.k);
+        toast(`✅ Đã đồng bộ ảnh góc: ${cur.vi}!`);
+
+        // Tự động chuyển sang góc tiếp theo chưa chụp
+        let nextIdx = (currentAngleIndex + 1) % ANGLES.length;
+        for (let step = 0; step < ANGLES.length; step++) {
+          const checkIdx = (currentAngleIndex + 1 + step) % ANGLES.length;
+          if (!uploadedAngles.has(ANGLES[checkIdx].k)) {
+            nextIdx = checkIdx;
+            break;
+          }
+        }
+        currentAngleIndex = nextIdx;
+        renderAnglePills();
+        updateAngleLabel();
+
+        // Ẩn ảnh xem trước để tiếp tục chụp góc mới
+        setTimeout(() => {
+          if (previewImg) previewImg.style.display = 'none';
+          if (useNativeFallback) {
+            if ($('fallback-cam-box')) $('fallback-cam-box').style.display = 'flex';
+          } else {
+            $('mobile-video').style.display = 'block';
+          }
+        }, 1200);
+      } catch (err) {
+        toast('Lỗi tải ảnh: ' + err.message);
+      }
+    }
+
+    $('btn-mobile-shot').onclick = () => {
+      if (useNativeFallback) {
+        $('native-cam-input').click();
+        return;
+      }
+
+      const video = $('mobile-video');
+      if (!video.videoWidth) {
+        // Fallback mở native cam nếu video chưa sẵn sàng
+        $('native-cam-input').click();
+        return;
+      }
+
+      const canvas = $('mobile-canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      canvas.toBlob(blob => {
+        if (blob) uploadBlob(blob, canvas.width, canvas.height);
+      }, 'image/jpeg', 0.90);
+    };
+
+    $('native-cam-input').onchange = e => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      toast('⏳ Đang chuẩn hóa ảnh từ máy ảnh...');
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        // Chuẩn hóa kích thước tối đa 1920px (Full HD) để tối ưu RemBG/YOLO và tốc độ mạng
+        const maxDim = 1920;
+        let w = img.naturalWidth || img.width || 1280;
+        let h = img.naturalHeight || img.height || 720;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+          }
+        }
+        const canvas = $('mobile-canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        canvas.toBlob(blob => {
+          URL.revokeObjectURL(url);
+          if (blob) {
+            uploadBlob(blob, w, h);
+          } else {
+            uploadBlob(file, w, h);
+          }
+        }, 'image/jpeg', 0.90);
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        uploadBlob(file, 1920, 1080);
+      };
+      img.src = url;
+    };
+
+    // Kiểm tra các góc đã có sẵn từ session nếu có
+    async function syncSessionStatus() {
+      if (!sessionId) return;
+      try {
+        const res = await fetch(`/api/session/${encodeURIComponent(sessionId)}/status`);
+        const data = await res.json();
+        if (res.ok && data.angles) {
+          data.angles.forEach(a => uploadedAngles.add(a));
+          renderAnglePills();
+        }
+      } catch {}
+    }
+
+    renderAnglePills();
+    updateAngleLabel();
+    startCamera();
+    syncSessionStatus();
+  </script>
+</body>
+</html>

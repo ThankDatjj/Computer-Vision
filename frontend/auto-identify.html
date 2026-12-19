@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UniMart Beta · Định giá sản phẩm chưa rõ thông tin</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .beta-tag {
+    background: #f59e0b;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 99px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: inline-block;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--cyan-d);
+    text-decoration: none;
+    margin-bottom: 12px;
+  }
+  .back-link:hover { text-decoration: underline; }
+  .slot-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 14px;
+  }
+  @media(max-width: 580px) {
+    .slot-row { grid-template-columns: 1fr; }
+  }
+  .photo-slot {
+    border: 2px dashed var(--line);
+    border-radius: 14px;
+    padding: 14px;
+    text-align: center;
+    background: #fbffff;
+    cursor: pointer;
+    transition: all .2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .photo-slot:hover { border-color: var(--cyan); background: var(--cyan-l); }
+  .photo-slot.active { border-color: var(--cyan); box-shadow: 0 0 0 3px var(--cyan-l2); }
+  .photo-slot.filled { border-style: solid; border-color: var(--cyan); background: #fff; }
+  .photo-slot-img {
+    width: 100%;
+    aspect-ratio: 4/3;
+    object-fit: cover;
+    border-radius: 10px;
+    display: none;
+    margin-bottom: 8px;
+  }
+  .photo-slot.filled .photo-slot-img { display: block; }
+  .photo-slot.filled .photo-slot-placeholder { display: none; }
+  .photo-slot-placeholder {
+    padding: 20px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .slot-icon { font-size: 32px; }
+  .slot-title { font-size: 13px; font-weight: 700; color: var(--ink); }
+  .slot-sub { font-size: 11px; color: var(--muted); }
+  
+  /* 3 Cột định giá thanh lý */
+  .liquidation-trio {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 18px 0;
+  }
+  @media(max-width: 640px) {
+    .liquidation-trio { grid-template-columns: 1fr; }
+  }
+  .tier-card {
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border: 1.5px solid var(--line);
+    background: #fff;
+    position: relative;
+    transition: transform .2s ease;
+  }
+  .tier-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px -6px rgba(6,182,212,.3); }
+  .tier-fast { background: linear-gradient(180deg, #fff7ed 0%, #ffedd5 100%); border-color: #fdba74; }
+  .tier-fair { background: linear-gradient(180deg, #ecfeff 0%, #cffafe 100%); border-color: var(--cyan); border-width: 2px; }
+  .tier-optimistic { background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%); }
+  .tier-badge {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 99px;
+    align-self: flex-start;
+    margin-bottom: 8px;
+  }
+  .tier-fast .tier-badge { background: #ea580c; color: #fff; }
+  .tier-fair .tier-badge { background: var(--cyan-d); color: #fff; }
+  .tier-optimistic .tier-badge { background: #475569; color: #fff; }
+  .tier-title { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .tier-price { font-size: 22px; font-weight: 800; color: var(--ink); margin: 6px 0 4px; }
+  .tier-fair .tier-price { color: var(--cyan-d); font-size: 24px; }
+  .tier-desc { font-size: 11.5px; color: var(--muted); line-height: 1.4; flex: 1; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">U</div>
+    <div>
+      <div class="brand">Uni<span>Mart</span> <span class="beta-tag">Beta Lab</span></div>
+      <div class="tag">Định giá thanh lý tự động khi chưa rõ tên & giá sản phẩm</div>
+    </div>
+  </header>
+
+  <a href="index.html" class="back-link">← Quay lại luồng nhập liệu chuẩn</a>
+
+  <div class="steps">
+    <div class="step on" id="step-nav-1"></div>
+    <div class="step" id="step-nav-2"></div>
+    <div class="step" id="step-nav-3"></div>
+  </div>
+
+  <!-- BƯỚC 1: CHỤP / TẢI ẢNH -->
+  <section class="card" id="view-step-1">
+    <h2>1. Chụp ảnh sản phẩm để AI nhận diện</h2>
+    <p class="sub">Hệ thống sẽ dùng thị giác máy tính &amp; OCR tem mác để tự tìm tên model và khảo sát giá thị trường.</p>
+
+    <!-- HỘP LƯU Ý BẮT BUỘC VỀ VỆ SINH & PHÔNG NỀN -->
+    <div class="scan-notice-card">
+      <div class="scan-notice-header">
+        <span class="scan-notice-icon">⚠️</span>
+        <b>Lưu ý quan trọng trước khi quét để kết quả chuẩn xác nhất:</b>
+      </div>
+      <div class="scan-notice-grid">
+        <div class="scan-notice-item">
+          <span class="notice-bullet">🧼</span>
+          <div>
+            <strong>Vệ sinh sạch sẽ sản phẩm:</strong>
+            <span>Lau sạch bụi bẩn, dấu vân tay và vết ố bám tạm thời trước khi chụp. Bụi bẩn bám trên bề mặt có thể bị AI nhận diện nhầm thành vết trầy xước, làm giảm điểm ngoại quan.</span>
+          </div>
+        </div>
+        <div class="scan-notice-item">
+          <span class="notice-bullet">📸</span>
+          <div>
+            <strong>Chụp trên phông nền sạch (Clean Background):</strong>
+            <span>Đặt sản phẩm trên mặt phẳng đơn sắc, gọn gàng (mặt bàn sạch, tờ giấy trắng...). <b>Hạn chế tối đa các vật thể lạ xung quanh.</b> Nếu hậu cảnh bừa bộn hoặc có nhiều đồ vật lạ, hệ thống sẽ đưa ra kết quả thiếu chính xác.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABS NGUỒN ẢNH -->
+    <div class="source-tabs">
+      <button type="button" class="tab-btn active" id="tab-webcam">📷 Dùng Webcam</button>
+      <button type="button" class="tab-btn" id="tab-upload">📁 Tải ảnh từ máy tính</button>
+    </div>
+
+    <!-- KHỐI WEBCAM -->
+    <div id="pane-webcam">
+      <div class="cam-box" id="cam-box">
+        <video id="video" autoplay playsinline muted></video>
+        <div class="cam-guide">
+          <div class="cam-guide-box">
+            <span class="guide-corner tl"></span>
+            <span class="guide-corner tr"></span>
+            <span class="guide-corner bl"></span>
+            <span class="guide-corner br"></span>
+            <div class="guide-hint">🎯 Đặt góc cần chụp gọn trong khung</div>
+          </div>
+        </div>
+        <div class="cam-overlay">
+          <div class="cam-badge" id="cam-target-badge">Mặt trước (Bắt buộc)</div>
+        </div>
+      </div>
+      <div class="actions" style="margin-top:12px;">
+        <button type="button" class="btn btn-primary" id="btn-snap">📸 Chụp góc đang chọn</button>
+      </div>
+    </div>
+
+    <!-- KHỐI TẢI ẢNH -->
+    <div id="pane-upload" style="display:none">
+      <div class="upload-dropzone" id="dropzone">
+        <div class="drop-icon">📤</div>
+        <div class="drop-title">Kéo &amp; thả ảnh vào đây, hoặc bấm để chọn</div>
+        <div class="drop-sub">Đang nạp cho: <b id="upload-target-name">Mặt trước (Bắt buộc)</b></div>
+        <input type="file" id="file-input" accept="image/*" style="display:none">
+      </div>
+    </div>
+
+    <!-- 2 KHUNG ẢNH CHÍNH CẦN THIẾT -->
+    <div class="slot-row">
+      <div class="photo-slot active" id="slot-front" data-angle="front">
+        <img class="photo-slot-img" id="img-front" alt="Mặt trước">
+        <div class="photo-slot-placeholder">
+          <span class="slot-icon">📱</span>
+          <div class="slot-title">Mặt trước / Toàn cảnh *</div>
+          <div class="slot-sub">(Bắt buộc - nhận diện hình dáng)</div>
+        </div>
+      </div>
+
+      <div class="photo-slot" id="slot-back" data-angle="back">
+        <img class="photo-slot-img" id="img-back" alt="Mặt sau / Tem nhãn">
+        <div class="photo-slot-placeholder">
+          <span class="slot-icon">🏷️</span>
+          <div class="slot-title">Mặt sau / Tem nhãn thông số</div>
+          <div class="slot-sub">(Khuyên dùng - đọc mã Model/Serial)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions" style="margin-top:20px;">
+      <button type="button" class="btn btn-primary" id="btn-start-identify" disabled>
+        🔍 Quét &amp; Nhận diện sản phẩm tự động →
+      </button>
+    </div>
+  </section>
+
+  <!-- BƯỚC 2: XÁC NHẬN SẢN PHẨM NHẬN DIỆN (HUMAN-IN-THE-LOOP) -->
+  <section class="card" id="view-step-2" style="display:none">
+    <h2>2. Kết quả nhận diện sản phẩm</h2>
+    <p class="sub">Hệ thống AI đã phân tích ảnh. Hãy xác nhận hoặc chọn lại tên đúng để định giá chuẩn xác.</p>
+
+    <div class="detect-card" id="detect-card">
+      <div class="detect-badge" id="detect-confidence">✨ AI nhận diện chính xác: 92%</div>
+      <div class="detect-product-title" id="detect-name">Đang nhận diện...</div>
+      <div class="detect-product-cat" id="detect-cat">Danh mục: Đang tải | Thương hiệu: Đang tải</div>
+      <p id="detect-desc" style="font-size:12.5px;color:var(--muted);margin:6px 0 12px;line-height:1.4;"></p>
+
+      <label style="margin-top:10px;">Bạn có thể chỉnh sửa lại tên nếu chưa hoàn toàn khớp:</label>
+      <input id="input-confirm-name" style="font-weight:700;">
+
+      <div style="margin-top:14px;">
+        <span style="font-size:12px;font-weight:700;color:var(--muted);">Gợi ý model tương đồng khác:</span>
+        <div class="candidate-chips" id="candidate-chips"></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn btn-line" id="btn-back-step1">← Chụp lại</button>
+      <button type="button" class="btn btn-primary" id="btn-confirm-pricing">
+        💰 Xác nhận &amp; Khảo sát giá thanh lý →
+      </button>
+    </div>
+  </section>
+
+  <!-- BƯỚC ĐANG XỬ LÝ -->
+  <section class="card" id="view-loading" style="display:none">
+    <div class="loading">
+      <div class="spin"></div>
+      <div class="loading-title" id="loading-text">AI đang phân tích sản phẩm…</div>
+      <div class="sub" style="margin-top:4px;" id="loading-sub">Quét tem nhãn, trích xuất mã hiệu và đối chiếu thị trường</div>
+    </div>
+  </section>
+
+  <!-- BƯỚC 3: KẾT QUẢ ĐỊNH GIÁ THANH LÝ TOÀN DIỆN -->
+  <section class="card" id="view-step-3" style="display:none">
+    <h2>3. Đề xuất giá thanh lý tối ưu</h2>
+    <p class="sub" id="res-product-header">Đã đối chiếu thị trường máy mới &amp; giao dịch máy cũ thực tế</p>
+
+    <!-- Độ mới & ngoại quan -->
+    <div class="ring-wrap" style="margin-bottom:10px;">
+      <div class="ring" id="res-ring"><b id="res-cond-pct">88%</b></div>
+      <div class="cond-label" id="res-cond-label">Tình trạng: Rất tốt</div>
+    </div>
+
+    <!-- 3 MỨC GIÁ THANH LÝ -->
+    <div class="sect-title">3 Phương án giá thanh lý dành cho bạn:</div>
+    <div class="liquidation-trio" id="liquidation-trio">
+      <!-- Cột 1: Bán nhanh -->
+      <div class="tier-card tier-fast">
+        <div class="tier-badge">⚡ Nhận tiền ngay</div>
+        <div class="tier-title">Thanh lý siêu tốc (24h)</div>
+        <div class="tier-price" id="price-tier-fast">–</div>
+        <div class="tier-desc">Thu mua liền tay cho UniMart hoặc cửa hàng, không mất thời gian chờ khách mua.</div>
+        <button type="button" class="btn btn-primary btn-cta" id="btn-sell-fast">🤝 Bán ngay</button>
+      </div>
+
+      <!-- Cột 2: Giá hợp lý đề xuất -->
+      <div class="tier-card tier-fair">
+        <div class="tier-badge">🏷️ Khuyên dùng</div>
+        <div class="tier-title">Giá thanh lý hợp lý</div>
+        <div class="tier-price" id="price-tier-fair">–</div>
+        <div class="tier-desc" id="price-tier-fair-range">Mức giá cạnh tranh tối ưu, dễ chốt đơn trong 3–5 ngày trên Chợ Tốt.</div>
+        <button type="button" class="btn btn-primary btn-cta" id="btn-copy-template">📢 Copy bài đăng</button>
+      </div>
+
+      <!-- Cột 3: Tự đăng bán tối đa -->
+      <div class="tier-card tier-optimistic">
+        <div class="tier-badge">💎 Giá cao nhất</div>
+        <div class="tier-title">Tự đăng bán tối đa</div>
+        <div class="tier-price" id="price-tier-optimistic">–</div>
+        <div class="tier-desc">Giá kỳ vọng cao nhất dành cho người có thời gian chờ đợi khách mua chốt giá.</div>
+        <button type="button" class="btn btn-line btn-cta" id="btn-view-stats">📊 Xem thống kê</button>
+      </div>
+    </div>
+
+    <!-- CƠ SỞ ĐỊNH GIÁ VÀ THÔNG KÊ THỊ TRƯỜNG -->
+    <div class="factors-bar" style="margin:16px 0;">
+      <span class="factors-title">📊 Căn cứ định giá:</span>
+      <span class="factors-content" id="res-basis-text">Đang tải...</span>
+    </div>
+
+    <!-- MẪU BÀI ĐĂNG THANH LÝ SẴN SÀNG COPY -->
+    <div class="breakdown-card">
+      <div class="breakdown-header">
+        <span class="breakdown-title">📝 Mẫu bài đăng thanh lý chuẩn (Chợ Tốt / Facebook)</span>
+        <button type="button" class="btn btn-line" style="width:auto;padding:4px 10px;font-size:11.5px;" id="btn-copy-post-inline">📋 Sao chép</button>
+      </div>
+      <textarea id="res-post-template" rows="6" style="font-size:12.5px;line-height:1.45;" readonly></textarea>
+    </div>
+
+    <!-- ĐỐI CHIẾU THỊ TRƯỜNG -->
+    <div class="market-ref-section" id="market-box" style="display:none;margin-top:16px;">
+      <div class="sect-title">Tham chiếu thị trường thực tế:</div>
+      <div class="market-refs" id="market-refs-items"></div>
+    </div>
+
+    <div class="actions" style="margin-top:20px;">
+      <button class="btn btn-line" id="btn-restart-auto">Quét sản phẩm khác</button>
+      <a href="index.html" class="btn btn-ghost" style="text-align:center;text-decoration:none;display:block;">Về trang chính</a>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="auto-identify.js"></script>
+</body>
+</html>
